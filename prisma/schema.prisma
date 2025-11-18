@@ -1,0 +1,95 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // can later switch to "postgresql" easily
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  password  String   // hashed password
+  createdAt DateTime @default(now())
+  projects  Project[]
+}
+
+model Project {
+  id          Int        @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime   @default(now())
+  user        User?      @relation(fields: [userId], references: [id])
+  userId      Int?
+  jobs        Job[]
+  schedules   Schedule[]
+  machine     Machine[]
+}
+
+model Machine {
+  id     Int       @id @default(autoincrement())
+  code   String    @unique
+  description String?
+  name   String?
+  type   String?
+  color String @default("#ffffff")
+  projectId Int
+  project Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  ops    Operation[]
+  results ScheduleResult[]
+}
+
+model Job {
+  id         Int         @id @default(autoincrement())
+  projectId  Int
+  color String @default("#ffffff")
+  description String?
+  name       String
+  jobIndex   Int?
+  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  operations Operation[]
+
+  // @@unique([projectId, jobIndex])
+}
+
+model Operation {
+  id             Int              @id @default(autoincrement())
+  jobId          Int
+  description   String?
+  opIndex        Int
+  machineId      Int
+  processingTime Int
+  job            Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  machine        Machine          @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  scheduleResults ScheduleResult[]
+
+  @@unique([jobId, opIndex])
+}
+
+model Schedule {
+  id             Int              @id @default(autoincrement())
+  projectId      Int
+  algorithm      String?
+  objectiveValue Float?
+  createdAt      DateTime @default(now())
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  results        ScheduleResult[]
+}
+
+model ScheduleResult {
+  id           Int       @id @default(autoincrement())
+  scheduleId   Int
+  operationId  Int
+  machineId    Int
+  startTime    Float
+  endTime      Float
+  schedule     Schedule  @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  operation    Operation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  machine      Machine   @relation(fields: [machineId], references: [id])
+  
+  @@unique([scheduleId, operationId])
+}
