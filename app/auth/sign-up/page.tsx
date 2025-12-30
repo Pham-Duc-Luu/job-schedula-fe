@@ -15,7 +15,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { createAdmin } from '@/lib/api/admin';
+import { createAdmin } from '@/lib/admin-api/api/admin';
 import { useAdminStore } from '@/lib/store/adminStore';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';

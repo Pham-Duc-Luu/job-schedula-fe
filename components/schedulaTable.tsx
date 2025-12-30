@@ -10,7 +10,6 @@ const SchedulaTable = () => {
 
   const { schedula, getSchedula } = useSchedula();
   const { machines } = useMachineStore();
-  console.log();
 
   useEffect(() => {
     getSchedula({

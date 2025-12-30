@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { api } from '../axios';
+import { adminApi as api } from '../axios';
 
 export interface Operation {
   jobId: number;

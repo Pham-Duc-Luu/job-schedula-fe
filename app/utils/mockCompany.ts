@@ -1,5 +1,5 @@
 // src/utils/mockCompany.ts
-import { CompanyRequest } from '@/lib/api/company';
+import { CompanyRequest } from '@/lib/admin-api/api/company';
 import { faker } from '@faker-js/faker';
 
 /**

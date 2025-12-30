@@ -2,10 +2,10 @@
 
 import {
   Building2,
+  CalendarCheck,
   Cog,
   Factory,
   Info,
-  MapPin,
   Moon,
   Sun,
   UserRoundCog,
@@ -22,8 +22,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { fetchCompanyById } from '@/lib/api/company';
-import { useQuery } from '@tanstack/react-query';
+import { fetchCompanyById } from '@/lib/admin-api/api/company';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,10 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { loggoutAdmin } from '@/lib/admin-api/api/admin';
+import { AxiosError } from 'axios';
 import { useTheme } from 'next-themes';
+import { toast } from 'react-toastify';
 
 export function SettingDropdownMenu({
   children = <Button variant="outline">Open</Button>,
@@ -45,6 +48,15 @@ export function SettingDropdownMenu({
   children: React.ReactNode;
 }) {
   const { setTheme, theme } = useTheme();
+
+  const mutation = useMutation({
+    mutationFn: loggoutAdmin,
+    onSuccess: (data) => {},
+    onError: (err: any) => {
+      if (err instanceof AxiosError) toast.error(err.response?.data?.detail);
+      else toast.error('Đã có lỗi xảy ra');
+    },
+  });
 
   return (
     <DropdownMenu>
@@ -76,8 +88,11 @@ export function SettingDropdownMenu({
         </DropdownMenuItem>
         <DropdownMenuItem>Support</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          Log out
+        <DropdownMenuItem
+          onClick={(e) => {
+            mutation.mutate();
+          }}>
+          Đăng xuất
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -119,16 +134,16 @@ export default function CompanySidebar() {
       icon: Users,
       url: 'employees',
     },
-    {
-      title: 'Địa điểm',
-      icon: MapPin,
-      url: 'locations',
-    },
     // {
-    //   title: 'Trang web',
-    //   icon: Globe,
-    //   url: company?.website || '#',
+    //   title: 'Địa điểm',
+    //   icon: MapPin,
+    //   url: 'locations',
     // },
+    {
+      title: 'Công việc hàng tuần',
+      icon: CalendarCheck,
+      url: 'weekly-job',
+    },
   ];
 
   const route = useRouter();
@@ -158,7 +173,9 @@ export default function CompanySidebar() {
                   <SidebarMenuButton asChild>
                     <div
                       onClick={() =>
-                        route.replace('/company/' + companyId + '/' + item.url)
+                        route.replace(
+                          '/admin/company/' + companyId + '/' + item.url
+                        )
                       }
                       className="flex items-center gap-2 cursor-pointer">
                       <item.icon className="w-4 h-4 text-gray-600" />

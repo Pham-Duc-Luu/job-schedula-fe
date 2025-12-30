@@ -10,7 +10,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { MachineRequest, MachineResponse } from '@/lib/api/machine';
+import { MachineRequest, MachineResponse } from '@/lib/admin-api/api/machine';
 import { useState } from 'react';
 import { Label } from './ui/label';
 import { Spinner } from './ui/spinner';

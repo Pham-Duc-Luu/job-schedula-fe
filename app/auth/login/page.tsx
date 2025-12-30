@@ -11,10 +11,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { loginAdmin } from '@/lib/api/admin';
+import { loginAdmin } from '@/lib/admin-api/api/admin';
 import { useAdminStore } from '@/lib/store/adminStore';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -45,10 +46,11 @@ export default function LoginPage() {
     onSuccess: (data) => {
       setLastCreatedAdmin(data); // store the result globally
       form.reset();
-      route.push('/company/company-list');
+      route.push('/admin/company/company-list');
     },
     onError: (err: any) => {
-      toast(err);
+      if (err instanceof AxiosError) toast.error(err.response?.data?.detail);
+      else toast.error('Đã có lỗi xảy ra');
     },
   });
 
@@ -100,16 +102,18 @@ export default function LoginPage() {
               />
 
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Creating...' : 'Sign in'}
+                {loading ? 'Creating...' : 'Đăng nhập'}
               </Button>
             </form>
           </Form>
           <p className="text-center text-sm text-gray-500">
-            Don't have a account?
+            Nếu chưa có tài khoản admin thì có thể tạo ở đây
             <a href="/auth/sign-up" className="text-blue-600 hover:underline">
-              Sign up
+              Đăng kí
             </a>
           </p>
+
+          <Button className=" w-full">Đăng nhập vào tài khoản nhân viên</Button>
         </CardContent>
       </Card>
     </div>

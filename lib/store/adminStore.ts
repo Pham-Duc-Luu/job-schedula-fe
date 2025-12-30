@@ -1,7 +1,7 @@
 // src/stores/adminStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { AdminResponse } from '../api/admin';
+import { AdminResponse } from '../admin-api/api/admin';
 
 interface AdminStore {
   lastCreatedAdmin: AdminResponse | null;

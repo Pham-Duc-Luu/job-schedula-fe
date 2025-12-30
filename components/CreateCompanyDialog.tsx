@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CompanyRequest, createCompany } from '@/lib/api/company';
+import { CompanyRequest, createCompany } from '@/lib/admin-api/api/company';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -39,7 +39,7 @@ export default function CreateCompanyDialog({ ownerId }: Props) {
     mutationFn: (data: CompanyRequest) => createCompany(data),
     onSuccess: () => {
       toast.success('Company created successfully!');
-      queryClient.invalidateQueries(['companies', ownerId]);
+      queryClient.invalidateQueries({ queryKey: ['companies', ownerId] });
       setFormData({
         name: '',
         description: '',

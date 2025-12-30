@@ -12,10 +12,18 @@ import {
   EmployeeRequest,
   EmployeeResponse,
   EmployeeSkill,
-} from '@/lib/api/employee';
-import { JSX, useState } from 'react';
+} from '@/lib/admin-api/api/employee';
+import { ReactNode, useState } from 'react';
 import { Button } from './ui/button';
 import { MultiSelect } from './ui/multi-select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
 
 export const EmployeeForm = ({
   companyId,
@@ -23,20 +31,22 @@ export const EmployeeForm = ({
   skillset,
   isPending = false,
   state = 'CREATE',
-  FormButton = <Button className="mb-4">Thêm nhân viên</Button>,
+  children = <Button className="mb-4">Thêm nhân viên</Button>,
   open,
   setOpen = () => {},
   onSubmit = () => {},
+  locationList,
 }: {
   companyId: number;
   employee?: EmployeeRequest | EmployeeResponse;
   isPending?: boolean;
   state?: 'CREATE' | 'UPDATE';
-  FormButton?: JSX.Element;
-  open: boolean;
-  setOpen: (e: boolean) => void;
+  children?: ReactNode;
+  open?: boolean;
+  setOpen?: (e: boolean) => void;
   onSubmit: (e: EmployeeRequest) => void;
-  skillset: EmployeeSkill[];
+  skillset?: EmployeeSkill[];
+  locationList?: { id: number; label: string }[];
 }) => {
   const [formData, setFormData] = useState<EmployeeRequest>(
     employee ?? {
@@ -65,7 +75,7 @@ export const EmployeeForm = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{FormButton}</DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
@@ -98,7 +108,7 @@ export const EmployeeForm = ({
             />
           </div>
 
-          {skillset?.length > 0 && (
+          {skillset?.length && skillset?.length > 0 && (
             <div className="grid gap-2">
               <Label>Kỹ năng</Label>
               <MultiSelect
@@ -117,17 +127,29 @@ export const EmployeeForm = ({
             </div>
           )}
 
-          <div className="grid gap-2">
-            <Label htmlFor="password">Mật khẩu</Label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              value={formData.password}
-              onChange={handleChange}
-              required={state === 'CREATE'}
-            />
-          </div>
+          <Select
+            defaultValue="000"
+            onValueChange={(e) => {
+              if (e === '000')
+                setFormData({
+                  ...formData,
+                  locationId: undefined,
+                });
+              else setFormData({ ...formData, locationId: Number(e) });
+            }}>
+            <Label>Thông tin địa chỉ</Label>
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="000">Nhà riêng</SelectItem>
+                {locationList?.map((i) => (
+                  <SelectItem value={i.id.toString()}>{i.label}</SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
 
           <DialogFooter>
             <Button type="submit" disabled={isPending}>
